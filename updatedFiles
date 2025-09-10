@@ -1418,3 +1418,22 @@ if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
 
 //phpmyadmin-analysis,users.
+-- 1️⃣ Users table (for registration & login)
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL
+);
+
+-- 2️⃣ Analysis table (for storing test results)
+CREATE TABLE analysis (
+    testing_id INT AUTO_INCREMENT PRIMARY KEY,
+    email VARCHAR(255) NOT NULL,
+    neutrophils INT DEFAULT 0,
+    monocytes INT DEFAULT 0,
+    eosinophils INT DEFAULT 0,
+    basophils INT DEFAULT 0,
+    lymphocytes INT DEFAULT 0,
+    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
