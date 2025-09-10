@@ -1,0 +1,1420 @@
+//AndroidManifest.java
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.BloodCelBuddy"
+        android:networkSecurityConfig="@xml/network_security_config">
+
+
+        <!-- Main (first slide) -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Second Slide Activity -->
+        <activity
+            android:name=".SecondActivity"
+            android:exported="true"
+            android:label="Second Slide"
+            android:theme="@style/Theme.BloodCelBuddy" />
+
+        <!-- Third Slide Activity -->
+        <activity
+            android:name=".ThirdActivity"
+            android:exported="true"
+            android:label="Third Slide"
+            android:theme="@style/Theme.BloodCelBuddy" />
+
+        <!-- Fourth Slide Activity -->
+        <activity
+            android:name=".FourthActivity"
+            android:exported="true"
+            android:label="Fourth Slide"
+            android:theme="@style/Theme.BloodCelBuddy" />
+
+        <!-- Dashboard Activity -->
+        <activity
+            android:name=".DashboardActivity"
+            android:exported="true"
+            android:label="Dashboard"
+            android:theme="@style/Theme.BloodCelBuddy" />
+
+        <!-- Sixth Page: Analysis Activity -->
+        <activity
+            android:name=".AnalysisActivity"
+            android:exported="true"
+            android:label="Analysis"
+            android:theme="@style/Theme.BloodCelBuddy" />
+
+        <!-- Seventh Page: AI Image Analysis Activity -->
+        <activity
+            android:name=".AiImageAnalysisActivity"
+            android:exported="true"
+            android:label="AI Image Analysis"
+            android:theme="@style/Theme.BloodCelBuddy" />
+
+        <!-- Eighth Page: Clinical Report Activity -->
+        <activity
+            android:name=".ClinicalWBCReportActivity"
+            android:exported="true"
+            android:label="Clinical Report"
+            android:theme="@style/Theme.BloodCelBuddy" />
+
+        <!-- Ninth Page: Report Activity -->
+        <activity
+            android:name=".DownloadReportActivity"
+            android:exported="true"
+            android:label="Report"
+            android:theme="@style/Theme.BloodCelBuddy" />
+
+        <!-- Tenth Page: PDF Slide / Download Activity -->
+        <activity
+            android:name=".PdfSlideActivity"
+            android:exported="true"
+            android:label="PDF Slide"
+            android:theme="@style/Theme.BloodCelBuddy" />
+
+    </application>
+
+</manifest>
+
+
+//MainAtivity.java
+package com.example.bloodcelbuddy;
+
+import androidx.appcompat.app.AppCompatActivity;
+import android.content.Intent;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.Toast;
+
+public class MainActivity extends AppCompatActivity {
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main); // links to activity_main.xml
+
+        Button btnEnter = findViewById(R.id.btnEnter);
+
+        btnEnter.setOnClickListener(v -> {
+            // Show welcome message
+            Toast.makeText(this, "Welcome to Blood Cell Buddy AI!", Toast.LENGTH_SHORT).show();
+
+            // 🔹 Move to next page (SecondActivity)
+            Intent intent = new Intent(MainActivity.this, SecondActivity.class);
+            startActivity(intent);
+        });
+    }
+}
+
+//SecondActivity.java
+package com.example.bloodcelbuddy;
+
+import androidx.appcompat.app.AppCompatActivity;
+import android.content.Intent;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.Toast;
+
+public class SecondActivity extends AppCompatActivity {
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_second);
+
+        Button btnGetStarted = findViewById(R.id.btnGetStarted);
+        btnGetStarted.setOnClickListener(v -> {
+            Toast.makeText(this, "Next process starting...", Toast.LENGTH_SHORT).show();
+
+            // open 3rd slide
+            Intent intent = new Intent(SecondActivity.this, ThirdActivity.class);
+            startActivity(intent);
+        });
+    }
+}
+
+
+//ThirdActivity.java
+package com.example.bloodcelbuddy;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.util.Log;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+
+public class ThirdActivity extends AppCompatActivity {
+    private static final String TAG = "ThirdActivity";
+    private static final String LOGIN_URL = "http://192.168.18.61:5000/login";
+
+    EditText edtEmail, edtPassword;
+    Button btnSignIn, btnCreateAccount, btnUserLogin;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_third);
+
+        edtEmail = findViewById(R.id.edtEmail);
+        edtPassword = findViewById(R.id.edtPassword);
+        btnSignIn = findViewById(R.id.btnSignIn);
+        btnCreateAccount = findViewById(R.id.btnCreateAccount);
+        btnUserLogin = findViewById(R.id.btnUserLogin);
+
+        btnSignIn.setOnClickListener(v -> {
+            String email = edtEmail.getText().toString().trim();
+            String pass = edtPassword.getText().toString().trim();
+
+            if (email.isEmpty() || pass.isEmpty()) {
+                Toast.makeText(this, "Please enter Email & Password", Toast.LENGTH_SHORT).show();
+            } else {
+                loginUser(email, pass);
+            }
+        });
+
+        btnCreateAccount.setOnClickListener(v -> {
+            Intent intent = new Intent(ThirdActivity.this, FourthActivity.class);
+            startActivity(intent);
+        });
+
+        btnUserLogin.setOnClickListener(v ->
+                Toast.makeText(this, "User Login Selected", Toast.LENGTH_SHORT).show()
+        );
+    }
+
+    private void loginUser(String email, String password) {
+        new Thread(() -> {
+            HttpURLConnection conn = null;
+            try {
+                URL url = new URL(LOGIN_URL);
+                conn = (HttpURLConnection) url.openConnection();
+                conn.setConnectTimeout(10_000);
+                conn.setReadTimeout(10_000);
+                conn.setRequestMethod("POST");
+                conn.setRequestProperty("Content-Type", "application/json; utf-8");
+                conn.setRequestProperty("Accept", "application/json");
+                conn.setDoOutput(true);
+
+                JSONObject body = new JSONObject();
+                body.put("email", email);
+                body.put("password", password);
+                byte[] out = body.toString().getBytes(StandardCharsets.UTF_8);
+                try (OutputStream os = conn.getOutputStream()) {
+                    os.write(out);
+                }
+
+                int responseCode = conn.getResponseCode();
+                InputStream is = (responseCode >= 200 && responseCode < 400)
+                        ? conn.getInputStream() : conn.getErrorStream();
+
+                StringBuilder sb = new StringBuilder();
+                try (BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
+                    String line;
+                    while ((line = br.readLine()) != null) sb.append(line);
+                }
+
+                String responseBody = sb.toString();
+                Log.d(TAG, "HTTP " + responseCode + " -> " + responseBody);
+
+                boolean success = false;
+                // Try parse JSON message; treat HTTP 200 + "success" text as success
+                try {
+                    JSONObject respJson = new JSONObject(responseBody);
+                    String msg = respJson.optString("message", "");
+                    if (responseCode == HttpURLConnection.HTTP_OK && msg.toLowerCase().contains("success")) {
+                        success = true;
+                    }
+                } catch (Exception je) {
+                    // if not JSON, fall back: treat HTTP 200 as success
+                    success = (responseCode == HttpURLConnection.HTTP_OK);
+                }
+
+                if (success) {
+                    runOnUiThread(() -> {
+                        Toast.makeText(ThirdActivity.this, "Login successful", Toast.LENGTH_SHORT).show();
+                        Intent intent = new Intent(ThirdActivity.this, DashboardActivity.class);
+                        intent.putExtra("EMAIL", email);
+                        startActivity(intent);
+                        finish();
+                    });
+                } else {
+                    // Extract error message if possible
+                    String err = "Login failed";
+                    try {
+                        JSONObject respJson = new JSONObject(responseBody);
+                        err = respJson.optString("message", err);
+                    } catch (Exception ignored) { }
+                    final String finalErr = err;
+                    runOnUiThread(() -> Toast.makeText(ThirdActivity.this, finalErr, Toast.LENGTH_LONG).show());
+                }
+
+            } catch (Exception e) {
+                Log.e(TAG, "loginUser error", e);
+                runOnUiThread(() -> Toast.makeText(ThirdActivity.this, "Network error: " + e.getMessage(), Toast.LENGTH_LONG).show());
+            } finally {
+                if (conn != null) conn.disconnect();
+            }
+        }).start();
+    }
+}
+
+//FourthActivity.java
+package com.example.bloodcelbuddy;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.text.TextUtils;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+
+public class FourthActivity extends AppCompatActivity {
+
+    EditText edtEmail, edtPassword, edtConfirmPassword;
+    Button btnRegister;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_fourth);
+
+        edtEmail = findViewById(R.id.edtEmail);
+        edtPassword = findViewById(R.id.edtPassword);
+        edtConfirmPassword = findViewById(R.id.edtConfirmPassword);
+        btnRegister = findViewById(R.id.btnRegister);
+
+        btnRegister.setOnClickListener(v -> {
+            String email = edtEmail.getText().toString().trim();
+            String pass = edtPassword.getText().toString().trim();
+            String confirmPass = edtConfirmPassword.getText().toString().trim();
+
+            if (TextUtils.isEmpty(email) || TextUtils.isEmpty(pass) || TextUtils.isEmpty(confirmPass)) {
+                Toast.makeText(this, "All fields are required", Toast.LENGTH_SHORT).show();
+            } else if (!pass.equals(confirmPass)) {
+                Toast.makeText(this, "Passwords do not match", Toast.LENGTH_SHORT).show();
+            } else {
+                registerUser(email, pass);
+            }
+        });
+    }
+
+    private void registerUser(String email, String password) {
+        new Thread(() -> {
+            try {
+                URL url = new URL("http://192.168.18.61:5000/register");
+                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                conn.setRequestMethod("POST");
+                conn.setRequestProperty("Content-Type", "application/json; utf-8");
+                conn.setDoOutput(true);
+
+                String jsonInput = "{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}";
+                try (OutputStream os = conn.getOutputStream()) {
+                    byte[] input = jsonInput.getBytes("utf-8");
+                    os.write(input, 0, input.length);
+                }
+
+                int responseCode = conn.getResponseCode();
+                BufferedReader br;
+                if (responseCode == 200) {
+                    br = new BufferedReader(new InputStreamReader(conn.getInputStream(), "utf-8"));
+                } else {
+                    br = new BufferedReader(new InputStreamReader(conn.getErrorStream(), "utf-8"));
+                }
+
+                StringBuilder response = new StringBuilder();
+                String line;
+                while ((line = br.readLine()) != null) {
+                    response.append(line.trim());
+                }
+
+                runOnUiThread(() -> {
+                    if (responseCode == 200) {
+                        // Successful registration, navigate to DashboardActivity with email
+                        Toast.makeText(FourthActivity.this, "Registration successful", Toast.LENGTH_SHORT).show();
+                        Intent intent = new Intent(FourthActivity.this, DashboardActivity.class);
+                        intent.putExtra("EMAIL", email);
+                        startActivity(intent);
+                        finish(); // Optional: Close FourthActivity to prevent going back
+                    } else {
+                        // Handle server error
+                        Toast.makeText(FourthActivity.this, "Registration failed: " + response.toString(), Toast.LENGTH_LONG).show();
+                    }
+                });
+
+            } catch (Exception e) {
+                e.printStackTrace();
+                runOnUiThread(() ->
+                        Toast.makeText(FourthActivity.this, "Error: " + e.getMessage(), Toast.LENGTH_LONG).show()
+                );
+            }
+        }).start();
+    }
+}
+
+//DashboardActivity.java
+package com.example.bloodcelbuddy;
+
+import android.content.Intent;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class DashboardActivity extends AppCompatActivity {
+
+    TextView tvWelcome;
+    RecyclerView recyclerView;
+    List<AnalysisModel> analysisList;
+    AnalysisAdapter adapter;
+    Button btnStartAnalysis;
+
+    private static final String DATABASE_NAME = "BloodCelBuddy.db";
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_dashboard);
+
+        tvWelcome = findViewById(R.id.tvWelcome);
+        recyclerView = findViewById(R.id.recyclerView);
+        btnStartAnalysis = findViewById(R.id.btnStartAnalysis);
+
+        String email = getIntent().getStringExtra("EMAIL");
+        if (email != null && !email.isEmpty()) {
+            tvWelcome.setText("Welcome back, " + email);
+        } else {
+            tvWelcome.setText("Welcome back,");
+        }
+
+        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        analysisList = new ArrayList<>();
+        adapter = new AnalysisAdapter(this, analysisList);
+        recyclerView.setAdapter(adapter);
+
+        loadAnalysisData();
+
+        // ✅ Navigate to AnalysisActivity when button clicked
+        btnStartAnalysis.setOnClickListener(v -> {
+            Intent intent = new Intent(DashboardActivity.this, AnalysisActivity.class);
+            startActivity(intent);
+        });
+    }
+
+    private void loadAnalysisData() {
+        SQLiteDatabase db = openOrCreateDatabase(DATABASE_NAME, MODE_PRIVATE, null);
+        Cursor cursor = db.rawQuery("SELECT * FROM analysis ORDER BY timestamp DESC", null);
+
+        if (cursor.moveToFirst()) {
+            do {
+                String testingId = cursor.getString(cursor.getColumnIndexOrThrow("testing_id"));
+                String email = cursor.getString(cursor.getColumnIndexOrThrow("email"));
+                int n = cursor.getInt(cursor.getColumnIndexOrThrow("neutrophils"));
+                int m = cursor.getInt(cursor.getColumnIndexOrThrow("monocytes"));
+                int e = cursor.getInt(cursor.getColumnIndexOrThrow("eosinophils"));
+                int b = cursor.getInt(cursor.getColumnIndexOrThrow("basophils"));
+                int l = cursor.getInt(cursor.getColumnIndexOrThrow("lymphocytes"));
+                String time = cursor.getString(cursor.getColumnIndexOrThrow("timestamp"));
+
+                analysisList.add(new AnalysisModel(testingId, email, n, m, e, b, l, time));
+            } while (cursor.moveToNext());
+        }
+        cursor.close();
+        db.close();
+
+        adapter.notifyDataSetChanged();
+    }
+}
+
+//AnalysisActivity.java
+package com.example.bloodcelbuddy;
+
+import android.content.ContentValues;
+import android.content.Intent;
+import android.database.sqlite.SQLiteDatabase;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.UUID;
+
+public class AnalysisActivity extends AppCompatActivity {
+
+    Button btnManual, btnAI, btnGenerateReport;
+    Button btnPlusNeutrophils, btnMinusNeutrophils;
+    Button btnPlusMonocytes, btnMinusMonocytes;
+    Button btnPlusEosinophils, btnMinusEosinophils;
+    Button btnPlusBasophils, btnMinusBasophils;
+    Button btnPlusLymphocytes, btnMinusLymphocytes;
+
+    TextView tvNeutrophils, tvMonocytes, tvEosinophils, tvBasophils, tvLymphocytes;
+    TextView tvSummary, tvTestingId;
+
+    private SQLiteDatabase db;
+    private static final String DATABASE_NAME = "BloodCelBuddy.db";
+    private static final String TABLE_ANALYSIS = "analysis";
+    private static final String TABLE_CREATE =
+            "CREATE TABLE IF NOT EXISTS analysis (" +
+                    "_id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                    "testing_id TEXT, " +
+                    "email TEXT, " +
+                    "neutrophils INTEGER, " +
+                    "monocytes INTEGER, " +
+                    "eosinophils INTEGER, " +
+                    "basophils INTEGER, " +
+                    "lymphocytes INTEGER, " +
+                    "timestamp DATETIME DEFAULT CURRENT_TIMESTAMP);";
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_analysis);
+
+        // Initialize SQLite Database
+        try {
+            db = openOrCreateDatabase(DATABASE_NAME, MODE_PRIVATE, null);
+            db.execSQL(TABLE_CREATE);
+        } catch (Exception e) {
+            Toast.makeText(this, "Database error: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        // Bind views
+        btnManual = findViewById(R.id.btnManual);
+        btnAI = findViewById(R.id.btnAI);
+        btnGenerateReport = findViewById(R.id.btnGenerateReport);
+
+        btnPlusNeutrophils = findViewById(R.id.btnPlusNeutrophils);
+        btnMinusNeutrophils = findViewById(R.id.btnMinusNeutrophils);
+        tvNeutrophils = findViewById(R.id.tvNeutrophils);
+
+        btnPlusMonocytes = findViewById(R.id.btnPlusMonocytes);
+        btnMinusMonocytes = findViewById(R.id.btnMinusMonocytes);
+        tvMonocytes = findViewById(R.id.tvMonocytes);
+
+        btnPlusEosinophils = findViewById(R.id.btnPlusEosinophils);
+        btnMinusEosinophils = findViewById(R.id.btnMinusEosinophils);
+        tvEosinophils = findViewById(R.id.tvEosinophils);
+
+        btnPlusBasophils = findViewById(R.id.btnPlusBasophils);
+        btnMinusBasophils = findViewById(R.id.btnMinusBasophils);
+        tvBasophils = findViewById(R.id.tvBasophils);
+
+        btnPlusLymphocytes = findViewById(R.id.btnPlusLymphocytes);
+        btnMinusLymphocytes = findViewById(R.id.btnMinusLymphocytes);
+        tvLymphocytes = findViewById(R.id.tvLymphocytes);
+
+        tvSummary = findViewById(R.id.tvSummary);
+        tvTestingId = findViewById(R.id.tvTestingId);
+
+        // Initialize TextViews with default values
+        tvNeutrophils.setText("0");
+        tvMonocytes.setText("0");
+        tvEosinophils.setText("0");
+        tvBasophils.setText("0");
+        tvLymphocytes.setText("0");
+
+        // Generate unique Testing ID
+        final String finalTestingId = "TID-" + UUID.randomUUID().toString().substring(0, 8);
+        tvTestingId.setText("Testing ID: " + finalTestingId);
+
+        // Retrieve email from Intent
+        String email = getIntent().getStringExtra("EMAIL");
+        final String finalEmail = (email != null && !email.isEmpty()) ? email : "anonymous@example.com";
+
+        // Setup counters
+        setupCounter(btnPlusNeutrophils, btnMinusNeutrophils, tvNeutrophils);
+        setupCounter(btnPlusMonocytes, btnMinusMonocytes, tvMonocytes);
+        setupCounter(btnPlusEosinophils, btnMinusEosinophils, tvEosinophils);
+        setupCounter(btnPlusBasophils, btnMinusBasophils, tvBasophils);
+        setupCounter(btnPlusLymphocytes, btnMinusLymphocytes, tvLymphocytes);
+
+        btnManual.setOnClickListener(v ->
+                Toast.makeText(this, "Manual counter ready", Toast.LENGTH_SHORT).show()
+        );
+
+        btnAI.setOnClickListener(v -> {
+            Intent intent = new Intent(AnalysisActivity.this, AiImageAnalysisActivity.class);
+            intent.putExtra("EMAIL", finalEmail); // Pass email to AiImageAnalysisActivity
+            startActivity(intent);
+        });
+
+        btnGenerateReport.setOnClickListener(v -> {
+            try {
+                // Get cell counts
+                int neutrophils = Integer.parseInt(tvNeutrophils.getText().toString());
+                int monocytes = Integer.parseInt(tvMonocytes.getText().toString());
+                int eosinophils = Integer.parseInt(tvEosinophils.getText().toString());
+                int basophils = Integer.parseInt(tvBasophils.getText().toString());
+                int lymphocytes = Integer.parseInt(tvLymphocytes.getText().toString());
+
+                // Validate cell counts
+                if (neutrophils < 0 || monocytes < 0 || eosinophils < 0 || basophils < 0 || lymphocytes < 0) {
+                    Toast.makeText(this, "Cell counts cannot be negative", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
+                // Save to local SQLite database
+                ContentValues values = new ContentValues();
+                values.put("testing_id", finalTestingId);
+                values.put("email", finalEmail);
+                values.put("neutrophils", neutrophils);
+                values.put("monocytes", monocytes);
+                values.put("eosinophils", eosinophils);
+                values.put("basophils", basophils);
+                values.put("lymphocytes", lymphocytes);
+
+                long result = db.insert(TABLE_ANALYSIS, null, values);
+
+                if (result != -1) {
+                    Toast.makeText(this, "Analysis saved locally", Toast.LENGTH_SHORT).show();
+                } else {
+                    Toast.makeText(this, "Failed to save analysis locally", Toast.LENGTH_SHORT).show();
+                }
+
+                // Sync with Flask backend
+                saveAnalysisToBackend(finalTestingId, finalEmail, neutrophils, monocytes, eosinophils, basophils, lymphocytes);
+
+                // Pass data via Intent to report page
+                Intent intent = new Intent(AnalysisActivity.this, ClinicalWBCReportActivity.class);
+                intent.putExtra("testingId", finalTestingId);
+                intent.putExtra("EMAIL", finalEmail); // Pass email to ClinicalWBCReportActivity (consistent key)
+                intent.putExtra("neutrophils", neutrophils);
+                intent.putExtra("monocytes", monocytes);
+                intent.putExtra("eosinophils", eosinophils);
+                intent.putExtra("basophils", basophils);
+                intent.putExtra("lymphocytes", lymphocytes);
+                startActivity(intent);
+            } catch (NumberFormatException e) {
+                Toast.makeText(this, "Invalid cell count values", Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void saveAnalysisToBackend(String testingId, String email, int neutrophils, int monocytes, int eosinophils, int basophils, int lymphocytes) {
+        new Thread(() -> {
+            try {
+                URL url = new URL("http://192.168.18.61:5000/save_analysis");
+                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                conn.setRequestMethod("POST");
+                conn.setRequestProperty("Content-Type", "application/json; utf-8");
+                conn.setDoOutput(true);
+
+                String jsonInput = "{\"testing_id\":\"" + testingId + "\",\"email\":\"" + email + "\"," +
+                        "\"neutrophils\":" + neutrophils + ",\"monocytes\":" + monocytes + "," +
+                        "\"eosinophils\":" + eosinophils + ",\"basophils\":" + basophils + "," +
+                        "\"lymphocytes\":" + lymphocytes + "}";
+                try (OutputStream os = conn.getOutputStream()) {
+                    byte[] input = jsonInput.getBytes("utf-8");
+                    os.write(input, 0, input.length);
+                }
+
+                int responseCode = conn.getResponseCode();
+                BufferedReader br = new BufferedReader(new InputStreamReader(
+                        responseCode == HttpURLConnection.HTTP_OK ? conn.getInputStream() : conn.getErrorStream(), "utf-8"));
+                StringBuilder response = new StringBuilder();
+                String line;
+                while ((line = br.readLine()) != null) {
+                    response.append(line.trim());
+                }
+
+                runOnUiThread(() -> {
+                    if (responseCode == HttpURLConnection.HTTP_OK && response.toString().contains("successfully")) {
+                        Toast.makeText(this, "Analysis synced with backend", Toast.LENGTH_SHORT).show();
+                    } else {
+                        Toast.makeText(this, "Failed to sync analysis: " + response, Toast.LENGTH_LONG).show();
+                    }
+                });
+
+            } catch (Exception e) {
+                e.printStackTrace();
+                runOnUiThread(() ->
+                        Toast.makeText(this, "Backend error: " + e.getMessage(), Toast.LENGTH_LONG).show()
+                );
+            }
+        }).start();
+    }
+
+    private void setupCounter(Button plus, Button minus, TextView display) {
+        plus.setOnClickListener(v -> {
+            try {
+                int count = Integer.parseInt(display.getText().toString());
+                count++;
+                display.setText(String.valueOf(count));
+                updateSummary();
+            } catch (NumberFormatException e) {
+                display.setText("0");
+                updateSummary();
+            }
+        });
+
+        minus.setOnClickListener(v -> {
+            try {
+                int count = Integer.parseInt(display.getText().toString());
+                if (count > 0) count--;
+                display.setText(String.valueOf(count));
+                updateSummary();
+            } catch (NumberFormatException e) {
+                display.setText("0");
+                updateSummary();
+            }
+        });
+    }
+
+    private void updateSummary() {
+        try {
+            int n = Integer.parseInt(tvNeutrophils.getText().toString());
+            int m = Integer.parseInt(tvMonocytes.getText().toString());
+            int e = Integer.parseInt(tvEosinophils.getText().toString());
+            int b = Integer.parseInt(tvBasophils.getText().toString());
+            int l = Integer.parseInt(tvLymphocytes.getText().toString());
+
+            int total = n + m + e + b + l;
+
+            if (total == 0) {
+                tvSummary.setText("No cells counted yet.");
+                return;
+            }
+
+            String summary = "Summary:\n" +
+                    "Neutrophils: " + n + " (" + (n * 100 / total) + "%)\n" +
+                    "Monocytes: " + m + " (" + (m * 100 / total) + "%)\n" +
+                    "Eosinophils: " + e + " (" + (e * 100 / total) + "%)\n" +
+                    "Basophils: " + b + " (" + (b * 100 / total) + "%)\n" +
+                    "Lymphocytes: " + l + " (" + (l * 100 / total) + "%)\n" +
+                    "Total: " + total;
+
+            tvSummary.setText(summary);
+        } catch (NumberFormatException e) {
+            tvSummary.setText("Error: Invalid cell count values");
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (db != null) {
+            db.close();
+        }
+    }
+}
+
+//AnalysisModel.java
+//AnalysisActivity.java
+package com.example.bloodcelbuddy;
+
+public class AnalysisModel {
+    String testingId, email, timestamp;
+    int neutrophils, monocytes, eosinophils, basophils, lymphocytes;
+
+    public AnalysisModel(String testingId, String email, int neutrophils, int monocytes, int eosinophils,
+                         int basophils, int lymphocytes, String timestamp) {
+        this.testingId = testingId;
+        this.email = email;
+        this.neutrophils = neutrophils;
+        this.monocytes = monocytes;
+        this.eosinophils = eosinophils;
+        this.basophils = basophils;
+        this.lymphocytes = lymphocytes;
+        this.timestamp = timestamp;
+    }
+}
+
+
+//AnalysisAdapter.java
+package com.example.bloodcelbuddy;
+
+import android.content.Context;
+import android.content.Intent;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+
+import java.util.List;
+
+public class AnalysisAdapter extends RecyclerView.Adapter<AnalysisAdapter.ViewHolder> {
+
+    private List<AnalysisModel> list;
+    private Context context;
+
+    public AnalysisAdapter(Context context, List<AnalysisModel> list) {
+        this.context = context;
+        this.list = list;
+    }
+
+    public static class ViewHolder extends RecyclerView.ViewHolder {
+        TextView tvTestingId, tvCounts, tvTime;
+        public ViewHolder(@NonNull View itemView) {
+            super(itemView);
+            tvTestingId = itemView.findViewById(R.id.tvTestingId);
+            tvCounts = itemView.findViewById(R.id.tvCounts);
+            tvTime = itemView.findViewById(R.id.tvTime);
+        }
+    }
+
+    @NonNull
+    @Override
+    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View v = LayoutInflater.from(parent.getContext())
+                .inflate(R.layout.item_analysis, parent, false);
+        return new ViewHolder(v);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+        AnalysisModel model = list.get(position);
+
+        holder.tvTestingId.setText("ID: " + model.testingId);
+        holder.tvCounts.setText("N:" + model.neutrophils + " M:" + model.monocytes +
+                " E:" + model.eosinophils + " B:" + model.basophils + " L:" + model.lymphocytes);
+        holder.tvTime.setText(model.timestamp);
+
+        // 👉 Click event to open ClinicalWBCReportActivity
+        holder.itemView.setOnClickListener(v -> {
+            Intent intent = new Intent(context, ClinicalWBCReportActivity.class);
+            intent.putExtra("testingId", model.testingId);
+            intent.putExtra("EMAIL", model.email);
+            intent.putExtra("neutrophils", model.neutrophils);
+            intent.putExtra("monocytes", model.monocytes);
+            intent.putExtra("eosinophils", model.eosinophils);
+            intent.putExtra("basophils", model.basophils);
+            intent.putExtra("lymphocytes", model.lymphocytes);
+            context.startActivity(intent);
+        });
+    }
+
+    @Override
+    public int getItemCount() {
+        return list.size();
+    }
+}
+
+//ClinicalWBCReportActivity.java
+package com.example.bloodcelbuddy;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.TableLayout;
+import android.widget.TableRow;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+public class ClinicalWBCReportActivity extends AppCompatActivity {
+
+    TextView tvTitle, tvTestingReport, tvInterpretation, tvFooter;
+    Button btnDownload;
+    TableLayout tableLayout;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_clinical_wbc_report);
+
+        // Bind Views
+        tvTitle = findViewById(R.id.tvTitle);
+        tvTestingReport = findViewById(R.id.tvTestingReport);
+        tvInterpretation = findViewById(R.id.tvInterpretation);
+        tvFooter = findViewById(R.id.tvFooter);
+        btnDownload = findViewById(R.id.btnDownload);
+        tableLayout = findViewById(R.id.tableLayout);
+
+        // Get Data from Intent
+        String testingId = getIntent().getStringExtra("testingId");
+        int neutrophils = getIntent().getIntExtra("neutrophils", 0);
+        int monocytes = getIntent().getIntExtra("monocytes", 0);
+        int eosinophils = getIntent().getIntExtra("eosinophils", 0);
+        int basophils = getIntent().getIntExtra("basophils", 0);
+        int lymphocytes = getIntent().getIntExtra("lymphocytes", 0);
+
+        int total = neutrophils + monocytes + eosinophils + basophils + lymphocytes;
+
+        // Dynamic Testing ID
+        tvTestingReport.setText("TESTING GENERATION REPORT\nTesting ID: " + testingId);
+
+        // Fill dynamic table
+        addRow("Neutrophils", neutrophils, total);
+        addRow("Monocytes", monocytes, total);
+        addRow("Eosinophils", eosinophils, total);
+        addRow("Basophils", basophils, total);
+        addRow("Lymphocytes", lymphocytes, total);
+
+        // ✅ Button action: go to 9th page (ReportActivity)
+        btnDownload.setOnClickListener(v -> {
+            Intent intent = new Intent(ClinicalWBCReportActivity.this, DownloadReportActivity.class);
+            // Pass testingId if needed in 9th page
+            intent.putExtra("testingId", testingId);
+            startActivity(intent);
+        });
+    }
+
+    private void addRow(String cellType, int count, int total) {
+        TableRow row = new TableRow(this);
+
+        TextView tvType = new TextView(this);
+        tvType.setText(cellType);
+        tvType.setPadding(8, 8, 8, 8);
+
+        TextView tvCount = new TextView(this);
+        tvCount.setText(String.valueOf(count));
+        tvCount.setPadding(8, 8, 8, 8);
+
+        TextView tvPercent = new TextView(this);
+        if (total > 0) {
+            int percent = (count * 100) / total;
+            tvPercent.setText(percent + "%");
+        } else {
+            tvPercent.setText("0%");
+        }
+        tvPercent.setPadding(8, 8, 8, 8);
+
+        row.addView(tvType);
+        row.addView(tvCount);
+        row.addView(tvPercent);
+
+        tableLayout.addView(row);
+    }
+}
+
+//AiImageAnalysisActivity.java
+package com.example.bloodcelbuddy;
+
+import android.content.Intent;
+import android.net.Uri;
+import android.os.AsyncTask;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.Spinner;
+import android.widget.TextView;
+import android.widget.Button;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import java.io.BufferedReader;
+import java.io.DataOutputStream;
+import java.io.FileNotFoundException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.ArrayList;
+import java.util.UUID;
+
+import org.json.JSONObject;
+
+public class AiImageAnalysisActivity extends AppCompatActivity {
+
+    private static final int PICK_GALLERY_REQUEST = 1;
+    private static final int PICK_FILE_REQUEST = 2;
+
+    TextView tvTitle, tvTestingId, tvSummary, tvImageCount;
+    Button btnGenerateReport, btnManualCounter, btnAddMore;
+    Spinner spinnerUpload;
+
+    ArrayList<Uri> imageUris = new ArrayList<>();
+    String testingId;
+    JSONObject lastAnalysisResult = null; // store latest analysis
+
+    String BASE_URL = "http://192.168.18.61:5000"; // ✅ change to your Flask server IP
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_ai_image_analysis);
+
+        tvTitle = findViewById(R.id.tvTitle);
+        tvTestingId = findViewById(R.id.tvTestingId);
+        tvSummary = findViewById(R.id.tvSummary);
+        spinnerUpload = findViewById(R.id.spinnerUpload);
+        btnGenerateReport = findViewById(R.id.btnGenerateReport);
+        btnManualCounter = findViewById(R.id.btnManualCounter);
+        tvImageCount = findViewById(R.id.tvImageCount);
+        btnAddMore = findViewById(R.id.btnAddMore);
+
+        tvTitle.setText("AI Image Analysis");
+
+        testingId = "TID-" + UUID.randomUUID().toString().substring(0, 8);
+        tvTestingId.setText("Testing ID: " + testingId);
+
+        updateImageCount();
+
+        String[] uploadOptions = {"Select Images", "Add from Gallery", "Add from Files"};
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_dropdown_item, uploadOptions);
+        spinnerUpload.setAdapter(adapter);
+
+        spinnerUpload.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                String choice = uploadOptions[position];
+                if (choice.equals("Add from Gallery")) {
+                    openGallery();
+                } else if (choice.equals("Add from Files")) {
+                    openFiles();
+                }
+            }
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) { }
+        });
+
+        btnAddMore.setOnClickListener(v -> {
+            Toast.makeText(AiImageAnalysisActivity.this, "Choose how to add more images", Toast.LENGTH_SHORT).show();
+            spinnerUpload.performClick();
+        });
+
+        // ✅ Save results in DB
+        btnGenerateReport.setOnClickListener(v -> {
+            if (lastAnalysisResult == null) {
+                Toast.makeText(this, "Please analyze images first", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            new SaveAnalysisTask().execute(lastAnalysisResult.toString());
+        });
+
+        btnManualCounter.setOnClickListener(v -> finish());
+    }
+
+    private void openGallery() {
+        Intent galleryIntent = new Intent(Intent.ACTION_PICK);
+        galleryIntent.setType("image/*");
+        galleryIntent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+        startActivityForResult(Intent.createChooser(galleryIntent, "Select from Gallery"), PICK_GALLERY_REQUEST);
+    }
+
+    private void openFiles() {
+        Intent fileIntent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        fileIntent.setType("image/*");
+        fileIntent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+        startActivityForResult(Intent.createChooser(fileIntent, "Select from Files"), PICK_FILE_REQUEST);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+
+        if ((requestCode == PICK_GALLERY_REQUEST || requestCode == PICK_FILE_REQUEST) && resultCode == RESULT_OK) {
+            if (data.getClipData() != null) {
+                int count = data.getClipData().getItemCount();
+                for (int i = 0; i < count; i++) {
+                    Uri imageUri = data.getClipData().getItemAt(i).getUri();
+                    imageUris.add(imageUri);
+                }
+            } else if (data.getData() != null) {
+                imageUris.add(data.getData());
+            }
+            updateImageCount();
+            if (!imageUris.isEmpty()) {
+                new AnalyzeTask().execute(imageUris.get(0)); // send first image
+            }
+        }
+    }
+
+    private void updateImageCount() {
+        tvImageCount.setText("Uploaded Images: " + imageUris.size());
+    }
+
+    // ==========================================================
+    // 🔹 AsyncTask to send image -> Flask /analyze
+    // ==========================================================
+    private class AnalyzeTask extends AsyncTask<Uri, Void, String> {
+        @Override
+        protected String doInBackground(Uri... uris) {
+            try {
+                Uri imageUri = uris[0];
+                InputStream inputStream = getContentResolver().openInputStream(imageUri);
+                byte[] buffer = new byte[inputStream.available()];
+                inputStream.read(buffer);
+
+                URL url = new URL(BASE_URL + "/analyze");
+                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                conn.setRequestMethod("POST");
+                conn.setDoOutput(true);
+                conn.setRequestProperty("Content-Type", "multipart/form-data; boundary=*****");
+
+                DataOutputStream dos = new DataOutputStream(conn.getOutputStream());
+                dos.writeBytes("--*****\r\n");
+                dos.writeBytes("Content-Disposition: form-data; name=\"image\"; filename=\"image.jpg\"\r\n\r\n");
+                dos.write(buffer);
+                dos.writeBytes("\r\n--*****--\r\n");
+                dos.flush();
+                dos.close();
+
+                BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+                StringBuilder sb = new StringBuilder();
+                String line;
+                while ((line = br.readLine()) != null) {
+                    sb.append(line);
+                }
+                br.close();
+
+                return sb.toString();
+            } catch (Exception e) {
+                return "{\"error\":\"" + e.getMessage() + "\"}";
+            }
+        }
+
+        @Override
+        protected void onPostExecute(String result) {
+            try {
+                JSONObject json = new JSONObject(result);
+                if (json.has("counts")) {
+                    lastAnalysisResult = json;
+
+                    JSONObject counts = json.getJSONObject("counts");
+                    JSONObject percentages = json.getJSONObject("percentages");
+                    int total = json.getInt("total");
+
+                    String summary = "Summary:\n" +
+                            "Neutrophils: " + counts.getInt("neutrophils") + " (" + percentages.getInt("neutrophils") + "%)\n" +
+                            "Monocytes: " + counts.getInt("monocytes") + " (" + percentages.getInt("monocytes") + "%)\n" +
+                            "Eosinophils: " + counts.getInt("eosinophils") + " (" + percentages.getInt("eosinophils") + "%)\n" +
+                            "Basophils: " + counts.getInt("basophils") + " (" + percentages.getInt("basophils") + "%)\n" +
+                            "Lymphocytes: " + counts.getInt("lymphocytes") + " (" + percentages.getInt("lymphocytes") + "%)\n" +
+                            "Total: " + total;
+
+                    tvSummary.setText(summary);
+                } else {
+                    tvSummary.setText("Error: " + json.toString());
+                }
+            } catch (Exception e) {
+                tvSummary.setText("Parse error: " + e.getMessage());
+            }
+        }
+    }
+
+    // ==========================================================
+    // 🔹 AsyncTask to send results -> Flask /save_analysis
+    // ==========================================================
+    private class SaveAnalysisTask extends AsyncTask<String, Void, String> {
+        @Override
+        protected String doInBackground(String... params) {
+            try {
+                JSONObject json = new JSONObject(params[0]);
+                JSONObject counts = json.getJSONObject("counts");
+
+                // build request payload
+                JSONObject payload = new JSONObject();
+                payload.put("testing_id", testingId);
+                payload.put("email", "test@example.com"); // ✅ replace with logged-in user email
+                payload.put("neutrophils", counts.getInt("neutrophils"));
+                payload.put("monocytes", counts.getInt("monocytes"));
+                payload.put("eosinophils", counts.getInt("eosinophils"));
+                payload.put("basophils", counts.getInt("basophils"));
+                payload.put("lymphocytes", counts.getInt("lymphocytes"));
+
+                URL url = new URL(BASE_URL + "/save_analysis");
+                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                conn.setRequestMethod("POST");
+                conn.setDoOutput(true);
+                conn.setRequestProperty("Content-Type", "application/json");
+
+                DataOutputStream dos = new DataOutputStream(conn.getOutputStream());
+                dos.writeBytes(payload.toString());
+                dos.flush();
+                dos.close();
+
+                BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+                StringBuilder sb = new StringBuilder();
+                String line;
+                while ((line = br.readLine()) != null) {
+                    sb.append(line);
+                }
+                br.close();
+
+                return sb.toString();
+            } catch (Exception e) {
+                return "{\"error\":\"" + e.getMessage() + "\"}";
+            }
+        }
+
+        @Override
+        protected void onPostExecute(String result) {
+            Toast.makeText(AiImageAnalysisActivity.this, "Saved: " + result, Toast.LENGTH_LONG).show();
+
+            // go to ClinicalWBCReportActivity
+            Intent intent = new Intent(AiImageAnalysisActivity.this, ClinicalWBCReportActivity.class);
+            intent.putExtra("testing_id", testingId);
+            startActivity(intent);
+        }
+    }
+}
+
+
+
+//DownloadReportActivity.java
+package com.example.bloodcelbuddy;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.ImageButton;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+public class DownloadReportActivity extends AppCompatActivity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_download_report);
+
+        ImageButton backButton = findViewById(R.id.backButton);
+        Button downloadButton = findViewById(R.id.downloadButton);
+        Button goDashboardButton = findViewById(R.id.btnGoDashboard);
+
+        // Back button goes to previous activity
+        backButton.setOnClickListener(v -> finish());
+
+        // ✅ Download button shows success message
+        downloadButton.setOnClickListener(v ->
+                Toast.makeText(DownloadReportActivity.this, "PDF Downloaded Successfully", Toast.LENGTH_SHORT).show()
+        );
+
+        // ✅ Go to Dashboard button goes to 5th page
+        goDashboardButton.setOnClickListener(v -> {
+            Intent intent = new Intent(DownloadReportActivity.this, DashboardActivity.class);
+            startActivity(intent);
+        });
+    }
+}
+
+//PdfSlideActivity.java
+package com.example.bloodcelbuddy;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.ImageButton;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+public class PdfSlideActivity extends AppCompatActivity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_pdf_slide);
+
+        ImageButton backButton = findViewById(R.id.backButtonPdf);
+        Button doneButton = findViewById(R.id.btnDone);
+
+        // Back button goes to previous activity (9th page)
+        backButton.setOnClickListener(v -> finish());
+
+        // Done button goes to Dashboard
+        doneButton.setOnClickListener(v -> {
+            Intent intent = new Intent(PdfSlideActivity.this, DashboardActivity.class);
+            startActivity(intent);
+        });
+    }
+}
+
+//Python app.py
+from flask import Flask, request, jsonify
+import mysql.connector
+import bcrypt
+import requests
+import base64
+
+app = Flask(__name__)
+
+# 🔹 Roboflow API info
+ROBOFLOW_API_KEY = "rf_NYtQ3UpFttMaUQiug44LhuQZCMp2"
+ROBOFLOW_MODEL_URL = f"https://detect.roboflow.com/bloodcellbuddy-qpdra/8?api_key={ROBOFLOW_API_KEY}"
+
+# 🔹 MySQL connection
+db = mysql.connector.connect(
+    host="localhost",
+    user="root",
+    password="",
+    database="wbc_app"
+)
+cursor = db.cursor()
+
+# =====================================================
+# 1️⃣ AI Image Analysis with Roboflow
+# =====================================================
+@app.route('/analyze', methods=['POST'])
+def analyze():
+    try:
+        file = request.files['image']
+        img_bytes = file.read()
+        img_base64 = base64.b64encode(img_bytes).decode("utf-8")
+
+        # Call Roboflow API
+        response = requests.post(
+            ROBOFLOW_MODEL_URL,
+            data=img_base64,
+            headers={"Content-Type": "application/x-www-form-urlencoded"}
+        )
+        result = response.json()
+
+        # Count detected cells
+        counts = {"neutrophils": 0, "monocytes": 0, "eosinophils": 0, "basophils": 0, "lymphocytes": 0}
+        for pred in result.get("predictions", []):
+            label = pred["class"].lower()
+            if label in counts:
+                counts[label] += 1
+
+        total = sum(counts.values())
+        percentages = {k: (v * 100 // total if total > 0 else 0) for k, v in counts.items()}
+
+        return jsonify({
+            "counts": counts,
+            "percentages": percentages,
+            "total": total
+        })
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+# =====================================================
+# 2️⃣ User Registration
+# =====================================================
+@app.route('/register', methods=['POST'])
+def register():
+    data = request.json
+    email = data['email']
+    password = data['password'].encode('utf-8')
+
+    hashed_password = bcrypt.hashpw(password, bcrypt.gensalt())
+
+    try:
+        cursor.execute("INSERT INTO users (email, password) VALUES (%s, %s)", (email, hashed_password))
+        db.commit()
+        return jsonify({"message": "User registered successfully!"})
+    except mysql.connector.Error as err:
+        return jsonify({"message": f"Registration failed: {err}"}), 400
+
+# =====================================================
+# 3️⃣ User Login
+# =====================================================
+@app.route('/login', methods=['POST'])
+def login():
+    data = request.json
+    email = data['email']
+    password = data['password'].encode('utf-8')
+
+    cursor.execute("SELECT password FROM users WHERE email=%s", (email,))
+    result = cursor.fetchone()
+
+    if result and bcrypt.checkpw(password, result[0].encode('utf-8')):
+        return jsonify({"message": "Login successful!"})
+    else:
+        return jsonify({"message": "Invalid credentials"}), 401
+
+# =====================================================
+# 4️⃣ Save Analysis Data
+# =====================================================
+@app.route('/save_analysis', methods=['POST'])
+def save_analysis():
+    data = request.json
+    testing_id = data['testing_id']
+    email = data['email']
+    neutrophils = data['neutrophils']
+    monocytes = data['monocytes']
+    eosinophils = data['eosinophils']
+    basophils = data['basophils']
+    lymphocytes = data['lymphocytes']
+
+    try:
+        cursor.execute(
+            "INSERT INTO analysis (testing_id, email, neutrophils, monocytes, eosinophils, basophils, lymphocytes, timestamp) VALUES (%s, %s, %s, %s, %s, %s, %s, NOW())",
+            (testing_id, email, neutrophils, monocytes, eosinophils, basophils, lymphocytes)
+        )
+        db.commit()
+        return jsonify({"message": "Analysis saved successfully!"})
+    except mysql.connector.Error as err:
+        return jsonify({"message": f"Failed to save analysis: {err}"}), 400
+
+# =====================================================
+# 5️⃣ Get All Analysis Data (NEW)
+# =====================================================
+@app.route('/get_analysis', methods=['GET'])
+def get_analysis():
+    try:
+        cursor.execute("SELECT * FROM analysis ORDER BY timestamp DESC")
+        rows = cursor.fetchall()
+        results = []
+
+        for row in rows:
+            results.append({
+                "testing_id": row[0],
+                "email": row[1],
+                "neutrophils": row[2],
+                "monocytes": row[3],
+                "eosinophils": row[4],
+                "basophils": row[5],
+                "lymphocytes": row[6],
+                "timestamp": row[7]
+            })
+
+        return jsonify(results)
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+# =====================================================
+# Run Server
+# =====================================================
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000, debug=True)
+
+//phpmyadmin-analysis,users.
